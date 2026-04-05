@@ -1,36 +1,48 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# sl
 
-## Getting Started
+Клиентское приложение для работы со **сценариями** — каждый сценарий это граф из узлов и связей (React Flow), с сохранением в `localStorage` браузера.
 
-First, run the development server:
+## Как запустить проект
+
+Требования: **Node.js** (LTS, например 20+).
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Откройте в браузере [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Сборка и продакшен-сервер:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm run build
+npm start
+```
 
-## Learn More
+## Стек
 
-To learn more about Next.js, take a look at the following resources:
+| Слой | Технологии |
+|------|------------|
+| Фреймворк | **Next.js 16** (App Router), **React 19** |
+| Язык | **TypeScript** |
+| Стили | **Tailwind CSS 4** |
+| Граф | **@xyflow/react** (React Flow 12) |
+| UI-компоненты | **shadcn**-паттерн поверх **Radix UI**, **class-variance-authority**, **tailwind-merge**, **lucide-react** |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Архитектурные решения
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- **Один экран — клиентский (`"use client"`)**: список сценариев и редактор графа живут в `app/page.tsx` без отдельного бэкенда; данные не покидают браузер, пока не появится API.
 
-## Deploy on Vercel
+- **Модель сценария** (`types/Scenario.ts`): `id`, `name`, `date`, `nodes`, `edges`. Типы узлов и рёбер совместимы с **XYFlow**, чтобы не дублировать структуру графа.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- **Сохранение**: массив сценариев в **`localStorage`** под ключом `scenarios`. Запись и обновление сосредоточены в **`app/page.tsx`** (создание, удаление, переименование, сохранение графа), чтобы не размазывать логику персистенса по компонентам.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- **Редактор графа** (`components/Flow.tsx`): держит локальное состояние `nodes` / `edges` через хуки XYFlow; по кнопке «Сохранить» вызывает колбэк **`onPersist(nodes, edges)`**, а родитель подставляет актуальный `id` сценария и обновляет список + `localStorage`. Так **Flow** остаётся презентационным слоем графа без знания о формате хранения.
+
+- **Кастомные узлы** (`components/Nodes/*`): отдельные типы (например, action / condition), общие хелперы вынесены (например, `usePatchNodeData`).
+
+- **UI сценариев**: карточки списка (`ScenarioCard`), детали и переименование в модальном окне на базе shadcn **Dialog** (`ScenarioDetailsDialog`).
+
+
+При необходимости замены `localStorage` на API достаточно заменить слой сохранения в `page.tsx`, не переписывая `Flow` и типы графа.
