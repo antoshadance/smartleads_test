@@ -69,11 +69,7 @@ export default function Flow(props: {
             <Background />
             <Controls/>
             <div className='absolute bottom-10 left-0 right-0 mx-auto rounded-lg w-fit h-fit bg-zinc-50 px-4 py-2 border text-muted-foreground shadow-sm text-sm z-999'>
-              <button
-              onClick={() => {console.log("NODES:",nodes);
-                console.log("EDGES:",edges)}
-              }
-              >LOG</button>
+              <p>Используйте кнопки сверху для добавления узлов.<br/>Для удаления узла или связи используйте BACKSPACE и DELETE.</p>
             </div>
         </ReactFlow>
     </div>
