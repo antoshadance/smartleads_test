@@ -30,7 +30,7 @@ export default function Flow(props: {
     const id = `n-${crypto.randomUUID()}`;
     setNodes((nds) => [
       ...nds,
-      { id, type: 'action', position: { x: 0, y: 0 }, data: { label: id } },
+      { id, type: 'action', position: { x: 0, y: 0 }, data: { label: "" } },
     ]);
   }, [setNodes]);
 
@@ -38,7 +38,7 @@ export default function Flow(props: {
     const id = `n-${crypto.randomUUID()}`;
     setNodes((nds) => [
       ...nds,
-      { id, type: 'condition', position: { x: 0, y: 0 }, data: { label: id } },
+      { id, type: 'condition', position: { x: 0, y: 0 }, data: { label: "" } },
     ]);
   }, [setNodes]);
 
